@@ -28,61 +28,33 @@ class Program
         Console.WriteLine(xorCipher ^ key); // 10
 
         // ----------
-        // az xor operáció működik-e byte array-en
+        // byte array-ekkel az Xor operációkat könnyebb végrehajtani és kevesebb konverziós lépést vesznek igénybe.
 
-        BitArray text =  new BitArray(Encoding.UTF8.GetBytes("Hello World!"));
-        BitArray textKey = new BitArray(Encoding.UTF8.GetBytes("ByeByeWorld!"));
-        BitArray textCiphered = new BitArray(Encoding.UTF8.GetBytes("Hello World!"));
+        byte[] text =  Encoding.ASCII.GetBytes("Hello World!");
+        byte[] textKey = Encoding.ASCII.GetBytes("ByeByeWorld!");
+        byte[] textCiphered;
 
-        BitArray testArray = new BitArray(5);
-        PrintBitArray(testArray);
-
-        textCiphered.Xor(textKey); // ez nagyon zavarosan működik nekem.
-        PrintBitArray(text);
-        PrintBitArray(textKey);
-        PrintBitArray(textCiphered);
-
-        // Console.WriteLine("\nMy XOR function");
-
-        // textCiphered = MyXor(text, textKey);
-        // PrintBitArray(text);
-        // PrintBitArray(textKey);
-        // PrintBitArray(textCiphered);
-
-
-
-    }
-    
-    // static BitArray MyXor(BitArray BAa, BitArray BAb) {
-        
-    //     if (BAa.Length != BAb.Length) {
-    //         return new BitArray(1);
-    //     }
-
-    //     BitArray xorBitArray = new BitArray(BAa.Length);
-        
-    //     int index = 0;
-    //     foreach (bool bit in BAa) {
-    //         if (bit == BAb[index]) {
-    //             xorBitArray[index] = false;
-    //         }
-    //         else {
-    //             xorBitArray[index] = true;
-    //         }
-    //         index++;
-    //     }
-
-    //     return xorBitArray;
-
-    // }
-
-    static void PrintBitArray(BitArray arrayOfBits) {
-        foreach (bool value in arrayOfBits) {
-            if (value) Console.Write('1');
-            else Console.Write('0');
+        textCiphered = ByteArrayXor(text, textKey);
+        foreach (byte value in textCiphered) {
+            Console.WriteLine(Convert.ToString(value, toBase: 2));
         }
-        Console.Write('\n');
-    }
+        
+        }
 
+    static byte[] ByteArrayXor(byte[] arrayOne, byte[] arrayTwo, bool debug = false) {
+        byte[] cipheredByteArray = new byte[arrayOne.Length];
+        
+        if (arrayOne.Length != arrayTwo.Length) {
+            Console.WriteLine($"ByteArrayXor() cannot work with inequal array lengths. Empty cipheredByteArray returned.");
+            return cipheredByteArray;
+        }
+        
+        for (int i = 0; i < arrayOne.Length; i++) {
+            if (debug) Console.WriteLine($"ByteArrayXor - {arrayOne[i] ^  arrayTwo[i]}\n             - {arrayOne[i]}\n             - {arrayTwo[i]}");
+            cipheredByteArray[i] = Convert.ToByte(arrayOne[i] ^  arrayTwo[i]);
+        }
+        
+        return cipheredByteArray;
+    }
     
 }
