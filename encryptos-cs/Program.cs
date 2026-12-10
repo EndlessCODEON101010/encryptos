@@ -3,16 +3,16 @@ using System.Diagnostics.Tracing;
 using System.Runtime.Intrinsics.Arm;
 using System.Security.Cryptography;
 using System.Text;
+using System.Threading.Tasks.Dataflow;
 
 namespace encryptos_cs;
 
 class Program
 {
+    static SHA256 sha256Hash = SHA256.Create();
     static void Main(string[] args)
     {
-
         Demo();
-
     }
 
     static void Demo() {
@@ -35,8 +35,18 @@ class Program
         byte[] textCiphered;
 
         textCiphered = ByteArrayXor(text, textKey);
+
+        Console.Write("\nCiphered byte array: ");
         foreach (byte value in textCiphered) {
-            Console.WriteLine(Convert.ToString(value, toBase: 2));
+            Console.Write($"{value} ");
+        }
+        
+
+
+        // HASHELÉS (SHA256)
+        Console.Write($"\nHASH byte array: ");
+        foreach (byte value in HashStringSHA256("Hello World!")) {
+            Console.Write(Convert.ToString(value, toBase: 16));
         }
         
         }
@@ -45,7 +55,7 @@ class Program
         byte[] cipheredByteArray = new byte[arrayOne.Length];
         
         if (arrayOne.Length != arrayTwo.Length) {
-            Console.WriteLine($"ByteArrayXor() cannot work with inequal array lengths. Empty cipheredByteArray returned.");
+            Console.WriteLine($"ByteArrayXor() cannot work with inequal array lengths. Empty byte array returned.");
             return cipheredByteArray;
         }
         
@@ -57,4 +67,7 @@ class Program
         return cipheredByteArray;
     }
     
+    static byte[] HashStringSHA256(string text) {
+        return sha256Hash.ComputeHash(Encoding.UTF8.GetBytes(text));
+    }
 }
