@@ -8,9 +8,16 @@ class Program {
     static SHA256 sha256Hash = SHA256.Create();
 
     static void Main(string[] args) {
-            Demo();
-        }
+        Demo();
+    }
 
+    static string ByteToBase64String(byte[] byteArray) {
+        return Convert.ToBase64String(byteArray);
+    }
+
+    static byte[] Base64StringToByte(string base64String) {
+        return Convert.FromBase64String(base64String);
+    }
     static byte[] ByteArrayXor(byte[] arrayOne, byte[] arrayTwo, bool debug = false) {
         byte[] cipheredByteArray = new byte[arrayOne.Length];
 
@@ -31,7 +38,7 @@ class Program {
         return sha256Hash.ComputeHash(Encoding.UTF8.GetBytes(text));
     }
 
-    static byte[] KeyGenerator(int requiredLength, string password, bool debug=false) {
+    static byte[] KeyGenerator(int requiredLength, string password, bool debug = false) {
         /*
         A HASH egy nem visszafordítható függvény. Amit kiad, nem köthető vissza a bemeneteli értékhez. 
         Emellett van olyan tulajdonsága is (bár ez a függvénye válogatja), hogy felettéb kaotikus. 
@@ -44,7 +51,7 @@ class Program {
         int counter = 0;
 
         // gyűjtöm a byte-okat
-        while ( !(listKey.Count >= requiredLength)) {
+        while (!(listKey.Count >= requiredLength)) {
 
             hashedPassword = HashStringSHA256(password + Convert.ToString(counter));
 
@@ -63,7 +70,7 @@ class Program {
 
         // Csak annyit adok vissza, amennyit kell.
         byte[] key = new byte[requiredLength];
-        
+
         for (int i = 0; i < requiredLength; i++) {
             key[i] = listKey[i];
             if (debug) Console.WriteLine($"Conversion: {Convert.ToString(listKey[i], toBase: 2)} at index: {i}");
@@ -71,9 +78,45 @@ class Program {
 
         return key;
 
-        
+
 
     }
+
+    static byte[] BadKeyGenerator(int requiredLength, string password, bool debug = false) { // Ez egy példa a rossz kulcs generálásra.
+        // Listába gyűjtöm a hash byte-jait (ez változó hosszúságú, így )
+        List<byte> listKey = new List<byte>();
+        byte[] plainPassword;
+        int counter = 0;
+
+        // gyűjtöm a byte-okat
+        while (!(listKey.Count >= requiredLength)) {
+
+            plainPassword = Encoding.ASCII.GetBytes(password);
+
+            foreach (byte value in plainPassword) {
+                listKey.Add(value);
+                if (debug) Console.WriteLine(Convert.ToString($"Value added to listKey: {Convert.ToString(value, toBase: 2)}"));
+            }
+            if (debug) {
+                foreach (byte value in listKey) {
+                    Console.WriteLine($"listKey: {Convert.ToString(value)}");
+                }
+            }
+
+            counter++;
+        }
+
+        // Csak annyit adok vissza, amennyit kell.
+        byte[] key = new byte[requiredLength];
+
+        for (int i = 0; i < requiredLength; i++) {
+            key[i] = listKey[i];
+            if (debug) Console.WriteLine($"Conversion: {Convert.ToString(listKey[i], toBase: 2)} at index: {i}");
+        }
+
+        return key;
+    }
+
 
     static void Demo() {
         int key = 0b1001; // 9
@@ -116,18 +159,25 @@ class Program {
 
         Console.WriteLine();
         // Maga a dolog:
-        byte[] theData = Encoding.ASCII.GetBytes("In secret I like evil cats and devilish bnuys.");
-        string elPasswordo = "I HATE MILK";
+        byte[] theData = Encoding.ASCII.GetBytes("01234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789");
+        string elPasswordo = "applebafflehyperkettle";
 
-        Console.WriteLine("[MAGA A DOLOG] Titkosítás:");
-        byte[] cipheredDoohickey = ByteArrayXor(theData, KeyGenerator(theData.Length, elPasswordo));
-        Console.WriteLine(Encoding.ASCII.GetChars(cipheredDoohickey));
+        Console.WriteLine("[MAGA A DOLOG] Titkosítás (gyenge, de jó tanulni. Nincs benne ismétlődő minta):");
+        string cipheredDoohickey = ByteToBase64String(ByteArrayXor(theData, KeyGenerator(theData.Length, elPasswordo)));
+        Console.WriteLine(cipheredDoohickey);
 
-        Console.WriteLine("[MAGA A DOLOG] Feloldás:");
-        cipheredDoohickey = ByteArrayXor(cipheredDoohickey, KeyGenerator(cipheredDoohickey.Length, elPasswordo));
-        Console.WriteLine(Encoding.ASCII.GetChars(cipheredDoohickey));
+        Console.WriteLine("\n[MAGA A DOLOG] Összevetésnek az információ csak XOR-ezve van egy rémesen egyszerű kulcs generátorral (olyan haszontalan, mint ragasztóval bezárni az ajtót:");
+        Console.WriteLine(ByteToBase64String(ByteArrayXor(theData, BadKeyGenerator(theData.Length, elPasswordo))));
 
-        Console.WriteLine($"Használt jelszó: {elPasswordo}");
+        Console.WriteLine("\n[MAGA A DOLOG] Összevetésnek az információ egyszerűen base64 stringbe átírva (nincs titkosítás):");
+        Console.WriteLine(ByteToBase64String(theData));
+
+        Console.WriteLine("\n[MAGA A DOLOG] Feloldás (a simán gyenge titkosításból):");
+        byte[] retrievedCipheredDoohickey = Base64StringToByte(cipheredDoohickey);
+        retrievedCipheredDoohickey = ByteArrayXor(retrievedCipheredDoohickey, KeyGenerator(retrievedCipheredDoohickey.Length, elPasswordo));
+        Console.WriteLine(Encoding.ASCII.GetChars(retrievedCipheredDoohickey));
+
+        Console.WriteLine($"\nHasznált jelszó: {elPasswordo}");
 
 
     }
