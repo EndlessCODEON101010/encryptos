@@ -45,7 +45,7 @@ class Program {
         A legkisebb változtatás is teljesen más értéket ad vissza.
         */
 
-        // Listába gyűjtöm a hash byte-jait (ez változó hosszúságú, így )
+        // Listába gyűjtöm a hash byte-jait
         List<byte> listKey = new List<byte>();
         byte[] hashedPassword;
         int counter = 0;
@@ -82,13 +82,13 @@ class Program {
 
     }
 
-    static byte[] BadKeyGenerator(int requiredLength, string password, bool debug = false) { // Ez egy példa a rossz kulcs generálásra.
-        // Listába gyűjtöm a hash byte-jait (ez változó hosszúságú, így )
+    static byte[] BadKeyGenerator(int requiredLength, string password, bool debug = false) {
+        // Ez egy példa a ROSSZ kulcs generálásra. Itt csak fogom a kulcsot és többször fűzöm össsze, semmilyen változtatási próbálkozással. Ez majd ismétlődő mintához fog vezetni.
+
         List<byte> listKey = new List<byte>();
         byte[] plainPassword;
         int counter = 0;
 
-        // gyűjtöm a byte-okat
         while (!(listKey.Count >= requiredLength)) {
 
             plainPassword = Encoding.ASCII.GetBytes(password);
@@ -106,7 +106,6 @@ class Program {
             counter++;
         }
 
-        // Csak annyit adok vissza, amennyit kell.
         byte[] key = new byte[requiredLength];
 
         for (int i = 0; i < requiredLength; i++) {
@@ -135,9 +134,7 @@ class Program {
 
         byte[] text = Encoding.ASCII.GetBytes("Hello World!");
         byte[] textKey = Encoding.ASCII.GetBytes("ByeByeWorld!");
-        byte[] textCiphered;
-
-        textCiphered = ByteArrayXor(text, textKey);
+        byte[] textCiphered = ByteArrayXor(text, textKey); //Ahol megegyezik az információ, ott minden 0. Itt pl. ahol a "World!" részlet van, ott mindkét adat megegyezik. Az XOR csak akkor add vissza igazat, amikor a két érték eltér egymástól.
 
         Console.Write("\nCiphered byte array: ");
         foreach (byte value in textCiphered) {
@@ -151,18 +148,18 @@ class Program {
         }
 
         // Kulcs generátor teszt:
-        Console.Write("\nKeyGenerator test: ");
-        Console.WriteLine($"Input values: {"I welcome the World!".Length}, {"Hello World!"}\n");
+        Console.Write("\nKeyGenerator teszt: ");
+        Console.WriteLine($"Input values: {"I welcome the World!".Length}, Hello World!");
         foreach (byte value in KeyGenerator("I welcome the World!".Length, "Hello World!")) {
             Console.Write(value);
         }
 
-        Console.WriteLine();
+
         // Maga a dolog:
         byte[] theData = Encoding.ASCII.GetBytes("01234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789");
         string elPasswordo = "applebafflehyperkettle";
 
-        Console.WriteLine("[MAGA A DOLOG] Titkosítás (gyenge, de jó tanulni. Nincs benne ismétlődő minta):");
+        Console.WriteLine("\n\n[MAGA A DOLOG] Titkosítás (gyenge, de jó tanulni. Nincs benne ismétlődő minta):");
         string cipheredDoohickey = ByteToBase64String(ByteArrayXor(theData, KeyGenerator(theData.Length, elPasswordo)));
         Console.WriteLine(cipheredDoohickey);
 
